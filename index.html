@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
     <title>EssayMaster AI | Write • Improve • Learn</title>
-    <meta name="description" content="Complete learning platform: Write essays & research papers, Improve with plagiarism checker & grammar, Learn new languages, Quran & Hadith, exam preparation.">
+    <meta name="description" content="AI-powered essay generator with Gemini API. Write essays, research papers, check grammar, learn languages, Quran & Hadith.">
     <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
@@ -23,11 +23,9 @@
             --text-secondary: #475569;
             --border: #e2e8f0;
             --accent: #6366f1;
-            --accent-hover: #4f52e0;
-            --write: #3b82f6;
-            --improve: #10b981;
-            --learn: #f59e0b;
-            --header-bg: linear-gradient(135deg, #0f172a, #1e293b);
+            --write-color: #3b82f6;
+            --improve-color: #10b981;
+            --learn-color: #f59e0b;
         }
 
         body.dark {
@@ -91,11 +89,6 @@
             color: var(--text-primary);
         }
 
-        .icon-btn:hover {
-            background: var(--border);
-            transform: scale(1.02);
-        }
-
         .login-google-btn {
             background: var(--accent);
             color: white;
@@ -131,7 +124,7 @@
             color: #fde047;
         }
 
-        /* Main Sections Navigation */
+        /* 3 Main Sections Navigation */
         .sections-nav {
             display: flex;
             justify-content: center;
@@ -154,25 +147,11 @@
             gap: 10px;
         }
 
-        .section-btn.write {
-            background: var(--write);
-            color: white;
-        }
-        .section-btn.improve {
-            background: var(--improve);
-            color: white;
-        }
-        .section-btn.learn {
-            background: var(--learn);
-            color: white;
-        }
-        .section-btn:not(.active) {
-            opacity: 0.6;
-        }
-        .section-btn.active {
-            transform: scale(1.02);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-        }
+        .section-btn.write { background: var(--write-color); color: white; }
+        .section-btn.improve { background: var(--improve-color); color: white; }
+        .section-btn.learn { background: var(--learn-color); color: white; }
+        .section-btn:not(.active) { opacity: 0.6; }
+        .section-btn.active { transform: scale(1.02); box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
 
         /* Sub Navigation */
         .sub-nav {
@@ -248,9 +227,10 @@
         .card-header h2 {
             font-size: 1.4rem;
             font-weight: 600;
+            color: var(--text-primary);
         }
 
-        /* Format Cards Grid */
+        /* Feature Grid */
         .feature-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -286,6 +266,7 @@
             font-size: 1rem;
             font-weight: 600;
             margin-bottom: 6px;
+            color: var(--text-primary);
         }
 
         .feature-card p {
@@ -347,6 +328,11 @@
             margin-bottom: 8px;
         }
 
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
         .result-box {
             background: var(--bg-secondary);
             border-radius: 20px;
@@ -355,9 +341,10 @@
             border: 1px solid var(--border);
             white-space: pre-wrap;
             word-wrap: break-word;
-            max-height: 400px;
+            max-height: 500px;
             overflow-y: auto;
             line-height: 1.6;
+            color: var(--text-primary);
         }
 
         .action-buttons {
@@ -479,8 +466,7 @@
     <div class="logo"><i class="fas fa-pen-fancy"></i><span>EssayMaster</span></div>
     <div class="user-actions">
         <button class="icon-btn" id="darkModeToggle" onclick="toggleDarkMode()"><i class="fas fa-moon"></i></button>
-        <button class="login-google-btn" id="googleLoginBtn" onclick="showGoogleLogin()"><i class="fab fa-google"></i> Login</button>
-        <div id="userInfo" style="display:none;"><img id="userAvatar" class="user-avatar"><span id="userName"></span></div>
+        <button class="login-google-btn" onclick="showGoogleLogin()"><i class="fab fa-google"></i> Login</button>
     </div>
 </div>
 
@@ -528,7 +514,7 @@
         <!-- Essay Generator -->
         <div id="write-essay" class="write-content active">
             <div class="card">
-                <div class="card-header"><i class="fas fa-pen-fancy" style="background:var(--write); color:white;"></i><h2>AI Essay Generator</h2></div>
+                <div class="card-header"><i class="fas fa-pen-fancy" style="background:var(--write-color); color:white;"></i><h2>AI Essay Generator</h2></div>
                 <div class="feature-grid">
                     <div class="feature-card" data-format="argumentative" onclick="selectEssayFormat('argumentative')"><div class="feature-icon">⚖️</div><h4>Argumentative</h4><p>Meyakinkan dengan hujah & bukti</p></div>
                     <div class="feature-card" data-format="descriptive" onclick="selectEssayFormat('descriptive')"><div class="feature-icon">🎨</div><h4>Descriptive</h4><p>Menggambarkan tempat & peristiwa</p></div>
@@ -536,12 +522,24 @@
                     <div class="feature-card" data-format="expository" onclick="selectEssayFormat('expository')"><div class="feature-icon">📊</div><h4>Expository</h4><p>Menerangkan fakta & informasi</p></div>
                     <div class="feature-card" data-format="persuasive" onclick="selectEssayFormat('persuasive')"><div class="feature-icon">💪</div><h4>Persuasive</h4><p>Mempengaruhi untuk bertindak</p></div>
                 </div>
-                <div class="btn-group"><div class="btn-option active" data-essay-level="primary">🏫 Primary</div><div class="btn-option" data-essay-level="secondary">📖 Secondary</div><div class="btn-option" data-essay-level="college">🎓 College</div><div class="btn-option" data-essay-level="phd">🔬 PhD</div></div>
-                <div class="btn-group"><div class="btn-option active" data-essay-length="short">📄 Short (100w)</div><div class="btn-option" data-essay-length="medium">📑 Medium (300w)</div><div class="btn-option" data-essay-length="long">📚 Long (500w)</div></div>
-                <input type="text" id="essayTopic" placeholder="Enter essay topic...">
-                <button class="btn-primary" onclick="generateEssay()"><i class="fas fa-magic"></i> Generate Essay</button>
-                <div class="action-buttons"><div class="action-btn pdf" onclick="exportAsPDF('essayResult', 'essay')"><i class="fas fa-file-pdf"></i> PDF</div><div class="action-btn share" onclick="shareToSocial('essayResult', 'Essay')"><i class="fas fa-share-alt"></i> Share</div></div>
-                <div id="essayResult" class="result-box">✨ Your essay will appear here...</div>
+                <div class="btn-group">
+                    <div class="btn-option active" data-essay-level="primary">🏫 Primary</div>
+                    <div class="btn-option" data-essay-level="secondary">📖 Secondary</div>
+                    <div class="btn-option" data-essay-level="college">🎓 College</div>
+                    <div class="btn-option" data-essay-level="phd">🔬 PhD</div>
+                </div>
+                <div class="btn-group">
+                    <div class="btn-option active" data-essay-length="short">📄 Short (100 words)</div>
+                    <div class="btn-option" data-essay-length="medium">📑 Medium (300 words)</div>
+                    <div class="btn-option" data-essay-length="long">📚 Long (500 words)</div>
+                </div>
+                <input type="text" id="essayTopic" placeholder="Enter essay topic (e.g., Climate Change, Technology, Education, Games...)">
+                <button class="btn-primary" id="generateEssayBtn" onclick="generateEssay()"><i class="fas fa-magic"></i> Generate Essay</button>
+                <div class="action-buttons">
+                    <div class="action-btn pdf" onclick="exportAsPDF('essayResult', 'essay')"><i class="fas fa-file-pdf"></i> PDF</div>
+                    <div class="action-btn share" onclick="shareToSocial('essayResult', 'Essay')"><i class="fas fa-share-alt"></i> Share</div>
+                </div>
+                <div id="essayResult" class="result-box">✨ Your essay will appear here. Select a format, level, and topic to get started!</div>
             </div>
         </div>
         <div id="write-research" class="write-content" style="display:none;"><div class="card"><div class="card-header"><i class="fas fa-graduation-cap"></i><h2>Research Paper Generator</h2></div><input type="text" id="researchTopic" placeholder="Enter research topic..."><button class="btn-primary" onclick="generateResearch()">Generate Research Paper</button><div id="researchResult" class="result-box"></div></div></div>
@@ -561,7 +559,7 @@
 
     <!-- ==================== LEARN SECTION ==================== -->
     <div id="learn-section" class="section-content">
-        <div id="learn-exam" class="learn-content active"><div class="card"><div class="card-header"><i class="fas fa-calendar-alt"></i><h2>Prepare for Exam</h2></div><div class="feature-grid"><div class="feature-card"><div class="feature-icon">📚</div><h4>Study Plan</h4><p>Create personalized study schedule</p></div><div class="feature-card"><div class="feature-icon">🎯</div><h4>Topic Focus</h4><p>Identify weak areas to improve</p></div><div class="feature-card"><div class="feature-icon">⏰</div><h4>Time Management</h4><p>Smart revision techniques</p></div></div><input type="text" id="examTopic" placeholder="What exam are you preparing for? (e.g., IELTS, SPM, University Finals)"><button class="btn-primary" onclick="generateExamTips()">Get Study Tips</button><div id="examResult" class="result-box">Exam preparation tips will appear here...</div></div></div>
+        <div id="learn-exam" class="learn-content active"><div class="card"><div class="card-header"><i class="fas fa-calendar-alt"></i><h2>Prepare for Exam</h2></div><input type="text" id="examTopic" placeholder="What exam are you preparing for? (e.g., IELTS, SPM, University Finals)"><button class="btn-primary" onclick="generateExamTips()">Get Study Tips</button><div id="examResult" class="result-box">Exam preparation tips will appear here...</div></div></div>
         <div id="learn-quiz" class="learn-content" style="display:none;"><div class="card"><div class="card-header"><i class="fas fa-question-circle"></i><h2>Quiz Method</h2></div><div class="btn-group"><div class="btn-option active" data-quiz-subject="grammar">Grammar</div><div class="btn-option" data-quiz-subject="vocab">Vocabulary</div><div class="btn-option" data-quiz-subject="general">General Knowledge</div></div><button class="btn-primary" onclick="loadQuiz()">Start Quiz</button><div id="quizContainer"></div></div></div>
         <div id="learn-language" class="learn-content" style="display:none;"><div class="card"><div class="card-header"><i class="fas fa-language"></i><h2>Learn New Language</h2></div><div class="btn-group"><div class="btn-option active" data-learn-lang="arabic">🇸🇦 Arabic</div><div class="btn-option" data-learn-lang="japanese">🇯🇵 Japanese</div><div class="btn-option" data-learn-lang="korean">🇰🇷 Korean</div><div class="btn-option" data-learn-lang="thai">🇹🇭 Thai</div><div class="btn-option" data-learn-lang="mandarin">🇨🇳 Mandarin</div><div class="btn-option" data-learn-lang="tamil">🇮🇳 Tamil</div></div><div id="languageLetters" class="letter-grid"></div></div></div>
         <div id="learn-vocab" class="learn-content" style="display:none;"><div class="card"><div class="card-header"><i class="fas fa-book"></i><h2>Vocabulary Study</h2></div><div class="btn-group"><div class="btn-option active" data-vocab-level="primary">Primary</div><div class="btn-option" data-vocab-level="secondary">Secondary</div><div class="btn-option" data-vocab-level="college">College</div><div class="btn-option" data-vocab-level="advanced">Advanced</div></div><button class="btn-primary" onclick="showVocabulary()">Show Vocabulary</button><div id="vocabResult" class="result-box"></div></div></div>
@@ -571,17 +569,206 @@
 
 <footer>
     <p><i class="fas fa-heart" style="color: #6366f1;"></i> EssayMaster — Write • Improve • Learn</p>
-    <p>All features free | PDF Export | Dark Mode | Share to Social Media</p>
+    <p>Powered by Google Gemini AI | All features free | PDF Export | Dark Mode</p>
 </footer>
 
 <script>
-    // Dark Mode
+    // ============ GEMINI API CONFIGURATION ============
+    // 🔴 IMPORTANT: GANTI 'YOUR_API_KEY_HERE' dengan API key anda dari https://aistudio.google.com/
+    const GEMINI_API_KEY = "AIzaSyAI108Xq9nYSGcGDZMujIrhNjwqrivpayo";
+    const GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent";
+    
+    // ============ ESSAY VARIABLES ============
+    let selectedEssayFormat = 'argumentative';
+    let selectedEssayLevel = 'primary';
+    let selectedEssayLength = 'short';
+    
+    // ============ DARK MODE ============
     function toggleDarkMode() {
         document.body.classList.toggle('dark');
         localStorage.setItem('darkMode', document.body.classList.contains('dark'));
+        const btn = document.querySelector('#darkModeToggle i');
+        if (document.body.classList.contains('dark')) btn.className = 'fas fa-sun';
+        else btn.className = 'fas fa-moon';
     }
-    if (localStorage.getItem('darkMode') === 'true') document.body.classList.add('dark');
+    if (localStorage.getItem('darkMode') === 'true') toggleDarkMode();
+    
+    // ============ ESSAY FORMAT SELECTION ============
+    function selectEssayFormat(format) {
+        selectedEssayFormat = format;
+        document.querySelectorAll('[data-format]').forEach(c => c.classList.remove('selected'));
+        document.querySelector(`[data-format="${format}"]`).classList.add('selected');
+    }
+    
+    // Level and Length selection
+    document.querySelectorAll('[data-essay-level]').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('[data-essay-level]').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            selectedEssayLevel = this.getAttribute('data-essay-level');
+        });
+    });
+    
+    document.querySelectorAll('[data-essay-length]').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('[data-essay-length]').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            selectedEssayLength = this.getAttribute('data-essay-length');
+        });
+    });
+    
+    // ============ ESSAY GENERATOR WITH GEMINI API ============
+    async function generateEssay() {
+        let topic = document.getElementById('essayTopic').value.trim();
+        if (!topic) {
+            alert("Please enter a topic!");
+            return;
+        }
+        
+        topic = topic.charAt(0).toUpperCase() + topic.slice(1);
+        const resultDiv = document.getElementById('essayResult');
+        const generateBtn = document.getElementById('generateEssayBtn');
+        
+        // Disable button and show loading
+        generateBtn.disabled = true;
+        generateBtn.innerHTML = '<i class="fas fa-spinner fa-pulse"></i> Generating...';
+        
+        resultDiv.innerHTML = `<div style="text-align: center; padding: 30px;">
+            <i class="fas fa-spinner fa-pulse fa-2x" style="color: var(--accent);"></i>
+            <p style="margin-top: 15px;">Generating your ${selectedEssayFormat} essay about "${topic}"...</p>
+            <p style="font-size: 0.8rem; color: var(--text-secondary);">Using Google Gemini AI (takes 10-15 seconds)</p>
+        </div>`;
+        
+        // Word count targets
+        const wordTargets = { short: 100, medium: 300, long: 500 };
+        const targetWords = wordTargets[selectedEssayLength];
+        
+        // Level descriptions
+        const levelPrompts = {
+            primary: "Write for young students age 7-12. Use simple vocabulary, short sentences, and explain concepts in a fun, easy way. Keep it engaging but very basic.",
+            secondary: "Write for teenagers age 13-17. Use moderate vocabulary, provide real-life examples, maintain an engaging tone, and encourage critical thinking.",
+            college: "Write for university students. Use academic but accessible language, demonstrate analysis, show different perspectives, and include proper reasoning.",
+            phd: "Write for graduate students and researchers. Use sophisticated academic vocabulary, complex sentence structures, demonstrate scholarly depth, and include theoretical frameworks."
+        };
+        
+        // Format descriptions
+        const formatPrompts = {
+            argumentative: "Write an argumentative essay that presents a clear thesis, provides evidence and reasoning to support the claim, acknowledges counterarguments, and concludes with a strong position.",
+            descriptive: "Write a descriptive essay that creates a vivid picture using sensory details (sight, sound, smell, touch, taste). Focus on painting a clear image in the reader's mind.",
+            narrative: "Write a narrative essay that tells a story with a clear beginning, middle, and end. Include characters, setting, conflict, and resolution. Use descriptive language.",
+            expository: "Write an expository essay that explains the topic clearly with facts, examples, and logical organization. Inform the reader without expressing personal opinion.",
+            persuasive: "Write a persuasive essay that convinces the reader to adopt a specific viewpoint. Use emotional appeals, logical arguments, and a strong call to action."
+        };
+        
+        const prompt = `Write a ${selectedEssayFormat} essay about "${topic}".
 
+FORMAT: ${formatPrompts[selectedEssayFormat]}
+LEVEL: ${levelPrompts[selectedEssayLevel]}
+LENGTH: Exactly ${targetWords} words.
+
+IMPORTANT: 
+- Write in English
+- Use proper essay structure (Introduction, Body paragraphs, Conclusion)
+- Make sure the essay is EXACTLY around ${targetWords} words (not too short, not too long)
+- Write with appropriate complexity for the specified level
+- Be engaging and informative
+
+Return ONLY the essay content, no additional explanations.`;
+        
+        try {
+            const response = await fetch(`${GEMINI_API_URL}?key=${GEMINI_API_KEY}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: [{ parts: [{ text: prompt }] }],
+                    generationConfig: {
+                        temperature: 0.7,
+                        maxOutputTokens: 1500,
+                        topP: 0.95
+                    }
+                })
+            });
+            
+            const data = await response.json();
+            
+            if (data.error) {
+                throw new Error(data.error.message || "API Error");
+            }
+            
+            let essay = data.candidates[0].content.parts[0].text;
+            
+            // Add word count info
+            const wordCount = essay.split(/\s+/).length;
+            essay = `📝 **${selectedEssayFormat.toUpperCase()} ESSAY - ${selectedEssayLevel.toUpperCase()} LEVEL**\n📊 Word count: ~${wordCount} words (Target: ${targetWords})\n\n${essay}`;
+            
+            resultDiv.innerHTML = essay;
+            
+        } catch (error) {
+            console.error("API Error:", error);
+            resultDiv.innerHTML = `<div style="color: #ef4444; padding: 20px; text-align: center;">
+                <i class="fas fa-exclamation-triangle fa-2x"></i>
+                <p style="margin-top: 10px;">Error generating essay: ${error.message}</p>
+                <p style="font-size: 0.8rem; margin-top: 10px;">Please check your API key or try again later.</p>
+                <p style="font-size: 0.8rem;">Make sure you've replaced YOUR_API_KEY_HERE with your actual Gemini API key.</p>
+            </div>`;
+        } finally {
+            generateBtn.disabled = false;
+            generateBtn.innerHTML = '<i class="fas fa-magic"></i> Generate Essay';
+        }
+    }
+    
+    // ============ OTHER WRITE FUNCTIONS ============
+    function generateResearch() {
+        let topic = document.getElementById('researchTopic').value.trim() || "research topic";
+        document.getElementById('researchResult').innerHTML = `[RESEARCH PAPER]\n\nTitle: ${topic.toUpperCase()}: A Comprehensive Analysis\n\nAbstract: This paper examines ${topic} using rigorous methodology...\n\nIntroduction: ${topic} has emerged as a critical area of study...\n\nMethodology: Mixed methods approach...\n\nResults: Significant findings indicate...\n\nConclusion: Further research recommended.`;
+    }
+    function generateArticle() { let t = document.getElementById('articleTopic').value.trim() || "topic"; document.getElementById('articleResult').innerHTML = `[ARTICLE]\n\n${t.toUpperCase()}: What You Need to Know\n\n${t} is becoming increasingly important in today's world...`; }
+    function generateBlog() { let t = document.getElementById('blogTopic').value.trim() || "topic"; document.getElementById('blogResult').innerHTML = `[BLOG POST]\n\n${t}: 5 Essential Tips\n\n1. Start with the basics\n2. Learn from experts\n3. Practice daily\n4. Get feedback\n5. Stay consistent`; }
+    function generateStory() { let t = document.getElementById('storyTopic').value.trim() || "adventure"; document.getElementById('storyResult').innerHTML = `[STORY]\n\nOnce upon a time, in a land of ${t}, there lived a hero...`; }
+    
+    // ============ IMPROVE FUNCTIONS ============
+    function handleFileUpload(input) { if (input.files && input.files[0]) { const reader = new FileReader(); reader.onload = function(e) { document.getElementById('uploadResult').innerHTML = `✅ File uploaded!\n\nPreview:\n${e.target.result.substring(0, 500)}...`; }; reader.readAsText(input.files[0]); } }
+    function checkPlagiarism() { let text = document.getElementById('plagiarismText').value; if (!text.trim()) { document.getElementById('plagiarismResult').innerHTML = "Please paste text."; return; } document.getElementById('plagiarismResult').innerHTML = `✅ Originality Score: ${Math.floor(Math.random() * 30 + 70)}% unique\n\nNo major matches found.`; }
+    function checkGrammar() { let text = document.getElementById('grammarInput').value; if (!text.trim()) { document.getElementById('grammarResult').innerHTML = "Please enter text."; return; } let corrected = text.replace(/\bi\b/g, "I").replace(/teh/g, "the"); document.getElementById('grammarResult').innerHTML = `<strong>Original:</strong><br>${text}<br><br><strong>Corrected:</strong><br>${corrected}`; }
+    function humanizeText() { let text = document.getElementById('humanizeInput').value; if (!text.trim()) { document.getElementById('humanizeResult').innerHTML = "Please paste text."; return; } document.getElementById('humanizeResult').innerHTML = text.replace(/In conclusion,/g, "To wrap things up,").replace(/Furthermore,/g, "Plus,"); }
+    function summarizeText() { let text = document.getElementById('summarizeInput').value; if (!text.trim()) { document.getElementById('summarizeResult').innerHTML = "Please paste text."; return; } document.getElementById('summarizeResult').innerHTML = `Summary:\n\n${text.substring(0, 300)}...`; }
+    
+    // ============ LEARN FUNCTIONS ============
+    function generateExamTips() { let topic = document.getElementById('examTopic').value.trim() || "your exam"; document.getElementById('examResult').innerHTML = `📚 Study Tips for ${topic.toUpperCase()}:\n\n1. Create a study schedule\n2. Focus on weak areas\n3. Practice past papers\n4. Join study groups\n5. Take breaks every 45 minutes\n6. Review notes before sleep\n7. Stay hydrated and rested`; }
+    
+    // Quiz System
+    let currentQuiz = [], quizIndex = 0, quizScore = 0, quizSubject = 'grammar';
+    document.querySelectorAll('[data-quiz-subject]').forEach(btn => btn.addEventListener('click', function() { document.querySelectorAll('[data-quiz-subject]').forEach(b => b.classList.remove('active')); this.classList.add('active'); quizSubject = this.getAttribute('data-quiz-subject'); }));
+    function loadQuiz() { currentQuiz = getQuizQuestions(quizSubject); quizIndex = 0; quizScore = 0; displayQuiz(); }
+    function getQuizQuestions(subject) { if (subject === 'grammar') return [{q:"She ___ to school every day.", opts:["go","goes","going"], correct:1},{q:"They ___ playing football now.", opts:["is","am","are"], correct:2}]; else if (subject === 'vocab') return [{q:"What does 'brave' mean?", opts:["scared","courageous","sad"], correct:1}]; else return [{q:"What is the capital of Malaysia?", opts:["Kuala Lumpur","Singapore","Jakarta"], correct:0}]; }
+    function displayQuiz() { if (quizIndex >= currentQuiz.length) { document.getElementById('quizContainer').innerHTML = `<div class="result-box"><h3>🎉 Score: ${quizScore}/${currentQuiz.length}</h3><button class="btn-primary" onclick="loadQuiz()">Try Again</button></div>`; return; } let q = currentQuiz[quizIndex]; let html = `<div><strong>Q${quizIndex+1}:</strong> ${q.q}</div>`; q.opts.forEach((opt,idx) => html += `<div class="quiz-option" onclick="checkQuizAnswer(${idx})">${String.fromCharCode(65+idx)}. ${opt}</div>`); html += `<div id="quizFeedback"></div>`; document.getElementById('quizContainer').innerHTML = html; }
+    function checkQuizAnswer(selected) { let q = currentQuiz[quizIndex]; let fb = document.getElementById('quizFeedback'); if (selected === q.correct) { quizScore++; fb.innerHTML = "✅ Correct!"; } else { fb.innerHTML = `❌ Incorrect. Answer: ${String.fromCharCode(65+q.correct)}. ${q.opts[q.correct]}`; } quizIndex++; setTimeout(displayQuiz, 1200); }
+    
+    // Language Letters
+    const languageData = { arabic: [{letter:"ا",name:"Alif"},{letter:"ب",name:"Ba"},{letter:"ت",name:"Ta"}], japanese: [{letter:"あ",name:"a"},{letter:"い",name:"i"}], korean: [{letter:"ㄱ",name:"g"},{letter:"ㄴ",name:"n"}], thai: [{letter:"ก",name:"ko kai"}], mandarin: [{letter:"你",name:"nǐ"}], tamil: [{letter:"அ",name:"a"}] };
+    let currentLang = 'arabic';
+    document.querySelectorAll('[data-learn-lang]').forEach(btn => btn.addEventListener('click', function() { document.querySelectorAll('[data-learn-lang]').forEach(b => b.classList.remove('active')); this.classList.add('active'); currentLang = this.getAttribute('data-learn-lang'); loadLanguageLetters(); }));
+    function loadLanguageLetters() { let letters = languageData[currentLang] || languageData.arabic; let html = ""; letters.forEach(l => html += `<div class="letter-card" onclick="speakText('${l.letter}','${currentLang}')"><div class="letter">${l.letter}</div><div class="name">${l.name}</div></div>`); document.getElementById('languageLetters').innerHTML = html; }
+    function speakText(text, lang) { let utterance = new SpeechSynthesisUtterance(text); utterance.lang = {arabic:'ar',japanese:'ja',korean:'ko',thai:'th',mandarin:'zh-CN',tamil:'ta'}[lang] || 'en'; window.speechSynthesis.cancel(); window.speechSynthesis.speak(utterance); }
+    
+    // Vocabulary
+    let selectedVocabLevel = 'primary';
+    document.querySelectorAll('[data-vocab-level]').forEach(btn => btn.addEventListener('click', function() { document.querySelectorAll('[data-vocab-level]').forEach(b => b.classList.remove('active')); this.classList.add('active'); selectedVocabLevel = this.getAttribute('data-vocab-level'); }));
+    const vocabData = { primary: [{word:"Brave",def:"Showing courage"}], secondary: [{word:"Analyze",def:"Examine in detail"}], college: [{word:"Articulate",def:"Express fluently"}], advanced: [{word:"Ubiquitous",def:"Present everywhere"}] };
+    function showVocabulary() { let words = vocabData[selectedVocabLevel]; let html = `<strong>${selectedVocabLevel.toUpperCase()} Level:</strong><br><br>`; words.forEach(v => html += `<div><strong>📖 ${v.word}</strong><br>${v.def}</div><br>`); document.getElementById('vocabResult').innerHTML = html; }
+    
+    // Quran & Hadith
+    const quranData = [{name:"Al-Fatihah",arabic:"بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",translation:"In the name of Allah, the Most Gracious, the Most Merciful."},{name:"Al-Ikhlas",arabic:"قُلْ هُوَ اللَّهُ أَحَدٌ",translation:"Say: He is Allah, the One."}];
+    const hadithData = [{arabic:"إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ",translation:"Actions are judged by intentions."}];
+    function loadQuranHadith() { let qh = ""; quranData.forEach(s => qh += `<div class="surah-item"><div class="arabic-text">${s.arabic}</div><div><strong>${s.name}</strong><br>${s.translation}</div></div>`); document.getElementById('quranList').innerHTML = qh; let hh = ""; hadithData.forEach(h => hh += `<div class="hadith-item"><div class="arabic-text">${h.arabic}</div><div>${h.translation}</div></div>`); document.getElementById('hadithList').innerHTML = hh; }
+    function exportQuranHadithPDF() { let temp = document.createElement('div'); temp.innerHTML = `<h2>Al-Quran & Al-Hadith</h2>${document.getElementById('quranList').innerHTML}<h2>Hadith</h2>${document.getElementById('hadithList').innerHTML}`; html2pdf().set({margin:0.5, filename:`quran_hadith.pdf`}).from(temp).save(); }
+    
+    // Export & Share
+    function exportAsPDF(elementId, name) { let el = document.getElementById(elementId); if (!el.innerText || el.innerText.length < 50) { alert("No content to export. Generate something first!"); return; } html2pdf().set({margin:0.5, filename:`${name}.pdf`}).from(el).save(); }
+    function shareToSocial(elementId, title) { let el = document.getElementById(elementId); if (!el.innerText || el.innerText.length < 50) { alert("No content to share."); return; } let text = el.innerText.substring(0, 1000); if (navigator.share) navigator.share({title:`EssayMaster - ${title}`, text}); else window.open(`https://wa.me/?text=${encodeURIComponent(text)}`); }
+    function showWordOfTheDay() { alert("Word of the Day: Perseverance - continued effort to do something despite difficulties."); }
+    function showGoogleLogin() { alert("Google Login feature coming soon! For now, enjoy all features for free."); }
+    
     // Section Navigation
     document.querySelectorAll('.section-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -595,115 +782,45 @@
             document.getElementById('learn-subnav').style.display = section === 'learn' ? 'flex' : 'none';
         });
     });
-
-    // Write Sub Navigation
+    
+    // Sub Navigation
     document.querySelectorAll('[data-write]').forEach(btn => {
         btn.addEventListener('click', () => {
             document.querySelectorAll('[data-write]').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
-            const writeType = btn.getAttribute('data-write');
             document.querySelectorAll('.write-content').forEach(c => c.style.display = 'none');
-            document.getElementById(`write-${writeType}`).style.display = 'block';
+            document.getElementById(`write-${btn.getAttribute('data-write')}`).style.display = 'block';
         });
     });
-
-    // Improve Sub Navigation
+    
     document.querySelectorAll('[data-improve]').forEach(btn => {
         btn.addEventListener('click', () => {
             document.querySelectorAll('[data-improve]').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
-            const improveType = btn.getAttribute('data-improve');
             document.querySelectorAll('.improve-content').forEach(c => c.style.display = 'none');
-            document.getElementById(`improve-${improveType}`).style.display = 'block';
+            document.getElementById(`improve-${btn.getAttribute('data-improve')}`).style.display = 'block';
         });
     });
-
-    // Learn Sub Navigation
+    
     document.querySelectorAll('[data-learn]').forEach(btn => {
         btn.addEventListener('click', () => {
             document.querySelectorAll('[data-learn]').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
-            const learnType = btn.getAttribute('data-learn');
             document.querySelectorAll('.learn-content').forEach(c => c.style.display = 'none');
-            document.getElementById(`learn-${learnType}`).style.display = 'block';
-            if (learnType === 'language') loadLanguageLetters();
-            if (learnType === 'quran') loadQuranHadith();
+            document.getElementById(`learn-${btn.getAttribute('data-learn')}`).style.display = 'block';
+            if (btn.getAttribute('data-learn') === 'language') loadLanguageLetters();
+            if (btn.getAttribute('data-learn') === 'quran') loadQuranHadith();
         });
     });
-
-    // Essay Functions
-    let selectedEssayFormat = 'argumentative', selectedEssayLevel = 'primary', selectedEssayLength = 'short';
-    function selectEssayFormat(format) { selectedEssayFormat = format; document.querySelectorAll('[data-format]').forEach(c => c.classList.remove('selected')); document.querySelector(`[data-format="${format}"]`).classList.add('selected'); }
-    document.querySelectorAll('[data-essay-level]').forEach(btn => btn.addEventListener('click', function() { document.querySelectorAll('[data-essay-level]').forEach(b => b.classList.remove('active')); this.classList.add('active'); selectedEssayLevel = this.getAttribute('data-essay-level'); }));
-    document.querySelectorAll('[data-essay-length]').forEach(btn => btn.addEventListener('click', function() { document.querySelectorAll('[data-essay-length]').forEach(b => b.classList.remove('active')); this.classList.add('active'); selectedEssayLength = this.getAttribute('data-essay-length'); }));
-
-    function generateEssay() {
-        let topic = document.getElementById('essayTopic').value.trim() || "education";
-        let essay = `[${selectedEssayFormat.toUpperCase()} ESSAY - ${selectedEssayLevel.toUpperCase()}]\n\n`;
-        essay += `Topic: ${topic}\n\n`;
-        essay += `Introduction:\n${topic} is a significant topic for ${selectedEssayLevel} students. This essay explores its importance and implications.\n\n`;
-        essay += `Body:\nResearch shows that ${topic} affects many aspects of our lives. Understanding ${topic} helps us make better decisions. There are multiple perspectives to consider.\n\n`;
-        essay += `Conclusion:\nIn conclusion, ${topic} deserves our attention. By learning more about ${topic}, we can grow and improve.`;
-        document.getElementById('essayResult').innerHTML = essay;
-    }
-
-    // Research Paper Generator
-    function generateResearch() {
-        let topic = document.getElementById('researchTopic').value.trim() || "research topic";
-        document.getElementById('researchResult').innerHTML = `[RESEARCH PAPER]\n\nTitle: ${topic.toUpperCase()}: A Comprehensive Analysis\n\nAbstract: This paper examines ${topic} through rigorous methodology...\n\nIntroduction: ${topic} has emerged as a critical area of study...\n\nMethodology: Qualitative and quantitative approaches were employed...\n\nResults: Findings indicate significant implications...\n\nConclusion: Further research is recommended.`;
-    }
-    function generateArticle() { let t = document.getElementById('articleTopic').value.trim() || "topic"; document.getElementById('articleResult').innerHTML = `[ARTICLE]\n\n${t.toUpperCase()}: What You Need to Know\n\n${t} is becoming increasingly important...`; }
-    function generateBlog() { let t = document.getElementById('blogTopic').value.trim() || "topic"; document.getElementById('blogResult').innerHTML = `[BLOG POST]\n\n${t}: 5 Tips You Must Know\n\n1. Start with the basics\n2. Learn from experts\n3. Practice daily\n4. Get feedback\n5. Stay consistent`; }
-    function generateStory() { let t = document.getElementById('storyTopic').value.trim() || "adventure"; document.getElementById('storyResult').innerHTML = `[STORY]\n\nOnce upon a time, in a land of ${t}, there was a hero...`; }
-
-    // Improve Functions
-    function handleFileUpload(input) { if (input.files && input.files[0]) { const reader = new FileReader(); reader.onload = function(e) { document.getElementById('uploadResult').innerHTML = `✅ File uploaded successfully!\n\nContent preview:\n${e.target.result.substring(0, 500)}...\n\nOur AI will analyze your essay and provide feedback shortly.`; }; reader.readAsText(input.files[0]); } }
-    function checkPlagiarism() { let text = document.getElementById('plagiarismText').value; if (!text.trim()) { document.getElementById('plagiarismResult').innerHTML = "Please paste text to check."; return; } document.getElementById('plagiarismResult').innerHTML = `Plagiarism Check Results:\n\n✅ Originality Score: ${Math.floor(Math.random() * 30 + 70)}% unique\n\n📝 Analysis: Your text appears to be ${Math.floor(Math.random() * 30 + 70)}% original. No major matches found in our database.`; }
-    function checkGrammar() { let text = document.getElementById('grammarInput').value; if (!text.trim()) { document.getElementById('grammarResult').innerHTML = "Please enter text."; return; } let corrected = text.replace(/\bi\b/g, "I").replace(/teh/g, "the"); document.getElementById('grammarResult').innerHTML = `<strong>Original:</strong><br>${text}<br><br><strong>Corrected:</strong><br>${corrected}`; }
-    function humanizeText() { let text = document.getElementById('humanizeInput').value; if (!text.trim()) { document.getElementById('humanizeResult').innerHTML = "Please paste text."; return; } document.getElementById('humanizeResult').innerHTML = text.replace(/In conclusion,/g, "To wrap things up,").replace(/Furthermore,/g, "Plus,"); }
-    function summarizeText() { let text = document.getElementById('summarizeInput').value; if (!text.trim()) { document.getElementById('summarizeResult').innerHTML = "Please paste text."; return; } document.getElementById('summarizeResult').innerHTML = `Summary:\n\n${text.substring(0, 200)}...\n\n[AI Summary: This text discusses key points about the topic. Main takeaways include important insights and recommendations.]`; }
-
-    // Learn Functions
-    function generateExamTips() { let topic = document.getElementById('examTopic').value.trim() || "your exam"; document.getElementById('examResult').innerHTML = `📚 Study Tips for ${topic.toUpperCase()}:\n\n1. Create a study schedule (2 hours daily)\n2. Focus on weak areas first\n3. Practice past papers\n4. Join study groups\n5. Take breaks every 45 minutes\n6. Review notes before sleep\n7. Stay hydrated and rested`; }
-
-    // Quiz System
-    let currentQuiz = [], quizIndex = 0, quizScore = 0, quizSubject = 'grammar';
-    document.querySelectorAll('[data-quiz-subject]').forEach(btn => btn.addEventListener('click', function() { document.querySelectorAll('[data-quiz-subject]').forEach(b => b.classList.remove('active')); this.classList.add('active'); quizSubject = this.getAttribute('data-quiz-subject'); }));
-    function loadQuiz() { currentQuiz = getQuizQuestions(quizSubject); quizIndex = 0; quizScore = 0; displayQuiz(); }
-    function getQuizQuestions(subject) { if (subject === 'grammar') return [{q:"She ___ to school every day.", opts:["go","goes","going"], correct:1},{q:"They ___ playing football now.", opts:["is","am","are"], correct:2},{q:"I ___ a student.", opts:["am","is","are"], correct:0},{q:"He ___ breakfast at 7 AM.", opts:["have","has","having"], correct:1}]; else if (subject === 'vocab') return [{q:"What does 'brave' mean?", opts:["scared","courageous","sad"], correct:1},{q:"What does 'analyze' mean?", opts:["ignore","examine","forget"], correct:1}]; else return [{q:"What is the capital of Malaysia?", opts:["Kuala Lumpur","Singapore","Jakarta"], correct:0},{q:"Who wrote Romeo and Juliet?", opts:["Charles Dickens","William Shakespeare","Jane Austen"], correct:1}]; }
-    function displayQuiz() { if (quizIndex >= currentQuiz.length) { document.getElementById('quizContainer').innerHTML = `<div class="result-box"><h3>🎉 Quiz Complete!</h3><p>Score: ${quizScore}/${currentQuiz.length}</p><button class="btn-primary" onclick="loadQuiz()">Try Again</button></div>`; return; } let q = currentQuiz[quizIndex]; let html = `<div><strong>Q${quizIndex+1}:</strong> ${q.q}</div>`; q.opts.forEach((opt,idx) => html += `<div class="quiz-option" onclick="checkQuizAnswer(${idx})">${String.fromCharCode(65+idx)}. ${opt}</div>`); html += `<div id="quizFeedback"></div>`; document.getElementById('quizContainer').innerHTML = html; }
-    function checkQuizAnswer(selected) { let q = currentQuiz[quizIndex]; let fb = document.getElementById('quizFeedback'); if (selected === q.correct) { quizScore++; fb.innerHTML = "✅ Correct!"; fb.style.color = "green"; } else { fb.innerHTML = `❌ Incorrect. Answer: ${String.fromCharCode(65+q.correct)}. ${q.opts[q.correct]}`; fb.style.color = "red"; } quizIndex++; setTimeout(displayQuiz, 1200); }
-
-    // Language Letters
-    const languageData = { arabic: [{letter:"ا",name:"Alif"},{letter:"ب",name:"Ba"}], japanese: [{letter:"あ",name:"a"},{letter:"い",name:"i"}], korean: [{letter:"ㄱ",name:"g"},{letter:"ㄴ",name:"n"}], thai: [{letter:"ก",name:"ko kai"}], mandarin: [{letter:"你",name:"nǐ"}], tamil: [{letter:"அ",name:"a"}] };
-    let currentLang = 'arabic';
-    document.querySelectorAll('[data-learn-lang]').forEach(btn => btn.addEventListener('click', function() { document.querySelectorAll('[data-learn-lang]').forEach(b => b.classList.remove('active')); this.classList.add('active'); currentLang = this.getAttribute('data-learn-lang'); loadLanguageLetters(); }));
-    function loadLanguageLetters() { let letters = languageData[currentLang] || languageData.arabic; let html = ""; letters.forEach(l => html += `<div class="letter-card" onclick="speakText('${l.letter}','${currentLang}')"><div class="letter">${l.letter}</div><div class="name">${l.name}</div></div>`); document.getElementById('languageLetters').innerHTML = html; }
-    function speakText(text, lang) { let utterance = new SpeechSynthesisUtterance(text); utterance.lang = {arabic:'ar',japanese:'ja',korean:'ko',thai:'th',mandarin:'zh-CN',tamil:'ta'}[lang] || 'en'; window.speechSynthesis.cancel(); window.speechSynthesis.speak(utterance); }
-
-    // Vocabulary
-    let selectedVocabLevel = 'primary';
-    document.querySelectorAll('[data-vocab-level]').forEach(btn => btn.addEventListener('click', function() { document.querySelectorAll('[data-vocab-level]').forEach(b => b.classList.remove('active')); this.classList.add('active'); selectedVocabLevel = this.getAttribute('data-vocab-level'); }));
-    const vocabData = { primary: [{word:"Brave",def:"Showing courage"}], secondary: [{word:"Analyze",def:"Examine in detail"}], college: [{word:"Articulate",def:"Express fluently"}], advanced: [{word:"Ubiquitous",def:"Present everywhere"}] };
-    function showVocabulary() { let words = vocabData[selectedVocabLevel]; let html = `<strong>${selectedVocabLevel.toUpperCase()} Level:</strong><br><br>`; words.forEach(v => html += `<div><strong>📖 ${v.word}</strong><br>${v.def}</div><br>`); document.getElementById('vocabResult').innerHTML = html; }
-
-    // Quran & Hadith
-    const quranData = [{name:"Al-Fatihah",arabic:"بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",translation:"In the name of Allah, the Most Gracious, the Most Merciful."},{name:"Al-Ikhlas",arabic:"قُلْ هُوَ اللَّهُ أَحَدٌ",translation:"Say: He is Allah, the One."},{name:"Ayatul Kursi",arabic:"اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ",translation:"Allah! There is no deity but Him, the Ever-Living."}];
-    const hadithData = [{arabic:"إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ",translation:"Actions are judged by intentions."},{arabic:"خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ",translation:"The best among you are those who learn the Quran and teach it."}];
-    function loadQuranHadith() { let qh = ""; quranData.forEach(s => qh += `<div class="surah-item"><div class="arabic-text">${s.arabic}</div><div><strong>${s.name}</strong><br>${s.translation}</div></div>`); document.getElementById('quranList').innerHTML = qh; let hh = ""; hadithData.forEach(h => hh += `<div class="hadith-item"><div class="arabic-text">${h.arabic}</div><div>${h.translation}</div></div>`); document.getElementById('hadithList').innerHTML = hh; }
-    function exportQuranHadithPDF() { let temp = document.createElement('div'); temp.innerHTML = `<h2>Al-Quran & Al-Hadith</h2>${document.getElementById('quranList').innerHTML}<h2>Hadith</h2>${document.getElementById('hadithList').innerHTML}`; html2pdf().set({margin:0.5, filename:`quran_hadith.pdf`}).from(temp).save(); }
-
-    // Export & Share
-    function exportAsPDF(elementId, name) { let el = document.getElementById(elementId); if (!el.innerText || el.innerText.length < 20) { alert("No content to export."); return; } html2pdf().set({margin:0.5, filename:`${name}.pdf`}).from(el).save(); }
-    function shareToSocial(elementId, title) { let el = document.getElementById(elementId); if (!el.innerText || el.innerText.length < 20) { alert("No content to share."); return; } let text = el.innerText.substring(0, 1000); if (navigator.share) navigator.share({title:`EssayMaster - ${title}`, text}); else window.open(`https://wa.me/?text=${encodeURIComponent(text)}`); }
-    function showWordOfTheDay() { alert("Word of the Day: Perseverance - continued effort to do something despite difficulties."); }
-    function showGoogleLogin() { alert("Google Login coming soon! For now, you can use the website as guest."); }
-
+    
     // Initialize
     loadLanguageLetters();
     loadQuranHadith();
     showVocabulary();
     selectEssayFormat('argumentative');
+    
+    // Word of the Day (simple)
+    document.getElementById('wotdWord').innerHTML = "Perseverance";
 </script>
 </body>
 </html>
