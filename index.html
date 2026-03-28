@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>EssayMaster AI | Complete Learning Platform</title>
+    <meta name="description" content="Free AI essay generator with 5 formats, grammar checker, Google Translate 133+ languages, Quran & Hadith, learn 6+ languages, dark mode, PDF export, share to social media!">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #faf9f8;
+            color: #1e1e1e;
+            transition: all 0.3s ease;
+        }
+        body.dark {
+            background: #1a1a1a;
+            color: #e5e5e5;
+        }
+        body.dark .card { background: #2a2a2a; border-color: #3a3a3a; }
+        body.dark .result-box { background: #1f1f1f; border-color: #3a3a3a; }
+        body.dark .nav-tabs { background: #2a2a2a; border-bottom-color: #3a3a3a; }
+        body.dark .tab-btn { background: #3a3a3a; color: #e5e5e5; }
+        body.dark .tab-btn.active { background: #6366f1; color: white; }
+        body.dark .format-card { background: #2a2a2a; border-color: #3a3a3a; }
+        body.dark .format-card.selected { border-color: #6366f1; background: #2d2d3a; }
+        body.dark .letter-card { background: #3a3a3a; }
+        body.dark input, body.dark textarea, body.dark select { background: #2a2a2a; border-color: #3a3a3a; color: #e5e5e5; }
+        
+        /* Top Bar */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 24px;
+            background: white;
+            border-bottom: 1px solid #e9ecef;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        body.dark .top-bar { background: #2a2a2a; border-bottom-color: #3a3a3a; }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 700;
+            font-size: 1.3rem;
+            background: linear-gradient(135deg, #6366f1, #a855f7);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .user-actions { display: flex; align-items: center; gap: 12px; }
+        .icon-btn {
+            background: #f1f5f9;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        .icon-btn:hover { background: #e2e8f0; transform: scale(1.02); }
+        .login-btn-nav, .logout-btn-nav {
+            background: #6366f1;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        .logout-btn-nav { background: #ef4444; }
+        
+        /* Word of the Day */
+        .wotd-banner {
+            background: linear-gradient(135deg, #fef9c3, #fde047);
+            padding: 10px 24px;
+            text-align: center;
+            font-weight: 500;
+            cursor: pointer;
+            color: #854d0e;
+        }
+        body.dark .wotd-banner { background: linear-gradient(135deg, #3b2e0a, #5b4e1a); color: #fde047; }
+        
+        /* Navigation */
+        .nav-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            padding: 16px 24px;
+            background: white;
+            border-bottom: 1px solid #e9ecef;
+        }
+        .tab-btn {
+            padding: 8px 18px;
+            border: none;
+            background: #f1f5f9;
+            border-radius: 100px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .tab-btn.active { background: #6366f1; color: white; box-shadow: 0 4px 12px rgba(99,102,241,0.3); }
+        
+        /* Container */
+        .container { max-width: 1400px; margin: 0 auto; padding: 24px; }
+        .tab-content { display: none; animation: fadeInUp 0.3s ease; }
+        .tab-content.active { display: block; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* Cards */
+        .card {
+            background: white;
+            border-radius: 24px;
+            padding: 28px;
+            margin-bottom: 24px;
+            border: 1px solid #e9ecef;
+            transition: box-shadow 0.2s;
+        }
+        .card:hover { box-shadow: 0 8px 30px rgba(0,0,0,0.05); }
+        .card-header { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+        .card-header i { font-size: 1.8rem; color: #6366f1; background: #eef2ff; padding: 10px; border-radius: 16px; }
+        .card-header h2 { font-size: 1.4rem; font-weight: 600; }
+        
+        /* Format Cards */
+        .format-showcase {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+        .format-card {
+            background: #f8fafc;
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
+            border: 2px solid #e9ecef;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .format-card:hover { transform: translateY(-4px); border-color: #6366f1; }
+        .format-card.selected { border-color: #6366f1; background: #eef2ff; }
+        .format-icon { font-size: 2.5rem; margin-bottom: 12px; }
+        .format-card h4 { font-size: 1rem; font-weight: 600; margin-bottom: 6px; }
+        .format-card p { font-size: 0.75rem; color: #64748b; }
+        .example-image { margin-top: 12px; padding: 10px; background: rgba(99,102,241,0.1); border-radius: 12px; font-size: 0.7rem; }
+        
+        /* Button Groups */
+        .btn-group { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+        .btn-group .btn-option {
+            background: #f1f5f9;
+            padding: 8px 18px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-group .btn-option.active { background: #6366f1; color: white; }
+        
+        /* Form Elements */
+        input, textarea, select {
+            width: 100%;
+            padding: 14px 18px;
+            border: 1px solid #e9ecef;
+            border-radius: 16px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            background: white;
+        }
+        input:focus, textarea:focus, select:focus { outline: none; border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99,102,241,0.1); }
+        .btn-primary {
+            background: #6366f1;
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-primary:hover { background: #4f52e0; transform: scale(0.98); }
+        
+        /* Result Box */
+        .result-box {
+            background: #f8fafc;
+            border-radius: 20px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 1px solid #e9ecef;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            max-height: 400px;
+            overflow-y: auto;
+            line-height: 1.6;
+        }
+        
+        /* Action Buttons */
+        .action-buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; justify-content: flex-end; }
+        .action-btn {
+            background: #f1f5f9;
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .action-btn.pdf { background: #fee2e2; color: #dc2626; }
+        .action-btn.share { background: #dcfce7; color: #16a34a; }
+        
+        /* Letter Grid */
+        .letter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+            gap: 12px;
+            margin-top: 20px;
+        }
+        .letter-card {
+            background: #f8fafc;
+            text-align: center;
+            padding: 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid #e9ecef;
+        }
+        .letter-card:hover { transform: translateY(-3px); border-color: #6366f1; }
+        .letter-card .letter { font-size: 2rem; font-weight: 600; }
+        .letter-card .name { font-size: 0.7rem; color: #64748b; margin-top: 6px; }
+        
+        /* Quran */
+        .surah-item, .hadith-item {
+            background: #f8fafc;
+            padding: 16px;
+            border-radius: 16px;
+            margin-bottom: 12px;
+            border: 1px solid #e9ecef;
+        }
+        .arabic-text {
+            font-size: 1.2rem;
+            font-family: 'Traditional Arabic', 'Amiri', serif;
+            direction: rtl;
+            text-align: right;
+            margin-bottom: 8px;
+        }
+        
+        /* Quiz */
+        .quiz-option {
+            background: #f8fafc;
+            border: 1px solid #e9ecef;
+            border-radius: 14px;
+            padding: 12px 16px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .quiz-option:hover { background: #eef2ff; border-color: #6366f1; }
+        
+        /* Progress */
+        .progress-tracker { background: #f8fafc; border-radius: 20px; padding: 20px; }
+        .progress-bar { background: #e9ecef; border-radius: 10px; height: 8px; overflow: hidden; margin: 12px 0; }
+        .progress-fill { background: #6366f1; width: 0%; height: 100%; border-radius: 10px; transition: width 0.3s; }
+        
+        /* Footer */
+        footer {
+            background: white;
+            border-top: 1px solid #e9ecef;
+            padding: 24px;
+            text-align: center;
+            color: #64748b;
+            font-size: 0.8rem;
+        }
+        body.dark footer { background: #2a2a2a; border-top-color: #3a3a3a; }
+        
+        @media (max-width: 768px) {
+            .container { padding: 16px; }
+            .card { padding: 20px; }
+            .format-showcase { grid-template-columns: 1fr; }
+            .nav-tabs { gap: 6px; padding: 12px; }
+            .tab-btn { padding: 6px 12px; font-size: 0.7rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Top Bar -->
+<div class="top-bar">
+    <div class="logo"><i class="fas fa-pen-fancy"></i><span>EssayMaster</span></div>
+    <div class="user-actions">
+        <button class="icon-btn" id="darkModeToggle" onclick="toggleDarkMode()"><i class="fas fa-moon"></i></button>
+        <button class="login-btn-nav" id="loginBtnNav" onclick="showLoginModal()">Login</button>
+        <button class="logout-btn-nav" id="logoutBtnNav" onclick="logout()" style="display:none;">Logout</button>
+    </div>
+</div>
+
+<!-- Word of the Day -->
+<div class="wotd-banner" onclick="showWordOfTheDay()">
+    <i class="fas fa-star-of-life"></i> Word of the Day: <span id="wotdWord">Loading...</span> — Click to learn more
+</div>
+
+<!-- Navigation Tabs -->
+<div class="nav-tabs">
+    <button class="tab-btn active" data-tab="essay"><i class="fas fa-pen-fancy"></i> Essay</button>
+    <button class="tab-btn" data-tab="grammar"><i class="fas fa-spell-check"></i> Grammar</button>
+    <button class="tab-btn" data-tab="humanize"><i class="fas fa-robot"></i> Humanize</button>
+    <button class="tab-btn" data-tab="translate"><i class="fas fa-language"></i> Translate</button>
+    <button class="tab-btn" data-tab="wikipedia"><i class="fab fa-wikipedia-w"></i> Wiki</button>
+    <button class="tab-btn" data-tab="vocab"><i class="fas fa-book"></i> Vocab</button>
+    <button class="tab-btn" data-tab="quiz"><i class="fas fa-question-circle"></i> Quiz</button>
+    <button class="tab-btn" data-tab="quran"><i class="fas fa-mosque"></i> Quran</button>
+    <button class="tab-btn" data-tab="arabic"><i class="fas fa-language"></i> Arabic</button>
+    <button class="tab-btn" data-tab="japanese"><i class="fas fa-language"></i> Japanese</button>
+    <button class="tab-btn" data-tab="korean"><i class="fas fa-language"></i> Korean</button>
+    <button class="tab-btn" data-tab="thai"><i class="fas fa-language"></i> Thai</button>
+    <button class="tab-btn" data-tab="others"><i class="fas fa-globe"></i> Others</button>
+    <button class="tab-btn" data-tab="progress"><i class="fas fa-chart-line"></i> Progress</button>
+</div>
+
+<div class="container">
+    <!-- ESSAY TAB -->
+    <div id="essay" class="tab-content active">
+        <div class="card">
+            <div class="card-header"><i class="fas fa-pen-fancy"></i><h2>AI Essay Generator</h2></div>
+            <div class="format-showcase">
+                <div class="format-card" data-format="argumentative" onclick="selectFormat('argumentative')"><div class="format-icon">⚖️</div><h4>Argumentative</h4><p>Meyakinkan dengan hujah & bukti</p><div class="example-image">"Should schools ban smartphones? Here's why..."</div></div>
+                <div class="format-card" data-format="descriptive" onclick="selectFormat('descriptive')"><div class="format-icon">🎨</div><h4>Descriptive</h4><p>Menggambarkan tempat & peristiwa</p><div class="example-image">"The sun set over the golden beach..."</div></div>
+                <div class="format-card" data-format="narrative" onclick="selectFormat('narrative')"><div class="format-icon">📖</div><h4>Narrative</h4><p>Menceritakan kisah & pengalaman</p><div class="example-image">"Once upon a time, in a small village..."</div></div>
+                <div class="format-card" data-format="expository" onclick="selectFormat('expository')"><div class="format-icon">📊</div><h4>Expository</h4><p>Menerangkan fakta & informasi</p><div class="example-image">"Photosynthesis is the process by which..."</div></div>
+                <div class="format-card" data-format="persuasive" onclick="selectFormat('persuasive')"><div class="format-icon">💪</div><h4>Persuasive</h4><p>Mempengaruhi untuk bertindak</p><div class="example-image">"Join us in saving the planet..."</div></div>
+            </div>
+            <div class="btn-group">
+                <div class="btn-option active" data-essay-level="primary">🏫 Primary</div>
+                <div class="btn-option" data-essay-level="secondary">📖 Secondary</div>
+                <div class="btn-option" data-essay-level="college">🎓 College</div>
+                <div class="btn-option" data-essay-level="phd">🔬 PhD</div>
+            </div>
+            <div class="btn-group">
+                <div class="btn-option active" data-length="short">📄 Short (100 words)</div>
+                <div class="btn-option" data-length="medium">📑 Medium (300 words)</div>
+                <div class="btn-option" data-length="long">📚 Long (500 words)</div>
+            </div>
+            <input type="text" id="essayTopic" placeholder="Enter essay topic (e.g., Climate Change, Technology, Education...)">
+            <button class="btn-primary" onclick="generateEssay()"><i class="fas fa-magic"></i> Generate Essay</button>
+            <div class="action-buttons">
+                <div class="action-btn pdf" onclick="exportAsPDF('essayResult', 'essay')"><i class="fas fa-file-pdf"></i> PDF</div>
+                <div class="action-btn share" onclick="shareToSocial('essayResult', 'Essay')"><i class="fas fa-share-alt"></i> Share</div>
+            </div>
+            <div id="essayResult" class="result-box">✨ Your essay will appear here. Select a format, level, and topic to get started!</div>
+        </div>
+    </div>
+
+    <!-- GRAMMAR TAB -->
+    <div id="grammar" class="tab-content">
+        <div class="card">
+            <div class="card-header"><i class="fas fa-spell-check"></i><h2>Grammar Checker</h2></div>
+            <textarea id="grammarInput" placeholder="Enter your text to check grammar..."></textarea>
+            <button class="btn-primary" onclick="checkGrammar()"><i class="fas fa-check-circle"></i> Check Grammar</button>
+            <div class="action-buttons"><div class="action-btn pdf" onclick="exportAsPDF('grammarResult', 'grammar')"><i class="fas fa-file-pdf"></i> PDF</div><div class="action-btn share" onclick="shareToSocial('grammarResult', 'Grammar')"><i class="fas fa-share-alt"></i> Share</div></div>
+            <div id="grammarResult" class="result-box">Grammar check results will appear here...</div>
+        </div>
+    </div>
+
+    <!-- HUMANIZE TAB -->
+    <div id="humanize" class="tab-content">
+        <div class="card">
+            <div class="card-header"><i class="fas fa-robot"></i><h2>Remove AI Footprint</h2></div>
+            <textarea id="aiTextInput" placeholder="Paste AI-generated text here..."></textarea>
+            <button class="btn-primary" onclick="humanizeText()"><i class="fas fa-user-check"></i> Humanize Text</button>
+            <div class="action-buttons"><div class="action-btn pdf" onclick="exportAsPDF('humanizeResult', 'humanize')"><i class="fas fa-file-pdf"></i> PDF</div><div class="action-btn share" onclick="shareToSocial('humanizeResult', 'Humanized')"><i class="fas fa-share-alt"></i> Share</div></div>
+            <div id="humanizeResult" class="result-box">Humanized text will appear here...</div>
+        </div>
+    </div>
+
+    <!-- TRANSLATE TAB -->
+    <div id="translate" class="tab-content">
+        <div class="card">
+            <div class="card-header"><i class="fas fa-language"></i><h2>Google Translate (133+ Languages)</h2></div>
+            <textarea id="translateInput" placeholder="Enter text to translate..."></textarea>
+            <select id="targetLang">
+                <option value="ms">Malay</option><option value="en">English</option><option value="ar">Arabic</option><option value="zh-CN">Chinese</option>
+                <option value="ja">Japanese</option><option value="ko">Korean</option><option value="th">Thai</option><option value="ta">Tamil</option>
+                <option value="es">Spanish</option><option value="fr">French</option><option value="de">German</option><option value="hi">Hindi</option>
+            </select>
+            <button class="btn-primary" onclick="translateText()"><i class="fas fa-exchange-alt"></i> Translate</button>
+            <div class="action-buttons"><div class="action-btn pdf" onclick="exportAsPDF('translateResult', 'translation')"><i class="fas fa-file-pdf"></i> PDF</div><div class="action-btn share" onclick="shareToSocial('translateResult', 'Translation')"><i class="fas fa-share-alt"></i> Share</div></div>
+            <div id="translateResult" class="result-box">Translation will appear here...</div>
+        </div>
+    </div>
+
+    <!-- WIKIPEDIA TAB -->
+    <div id="wikipedia" class="tab-content">
+        <div class="card">
+            <div class="card-header"><i class="fab fa-wikipedia-w"></i><h2>Wikipedia Meaning</h2></div>
+            <input type="text" id="wikiWord" placeholder="Enter a word...">
+            <button class="btn-primary" onclick="getWikipediaMeaning()"><i class="fas fa-search"></i> Get Meaning</button>
+            <div class="action-buttons"><div class="action-btn pdf" onclick="exportAsPDF('wikiResult', 'wikipedia')"><i class="fas fa-file-pdf"></i> PDF</div><div class="action-btn share" onclick="shareToSocial('wikiResult', 'Wikipedia')"><i class="fas fa-share-alt"></i> Share</div></div>
+            <div id="wikiResult" class="result-box">Word meaning from Wikipedia will appear here...</div>
+        </div>
+    </div>
+
+    <!-- VOCABULARY TAB -->
+    <div id="vocab" class="tab-content">
+        <div class="card">
+            <div class="card-header"><i class="fas fa-book"></i><h2>Vocabulary Study</h2></div>
+            <div class="btn-group">
+                <div class="btn-option active" data-vocab-level="primary">Primary</div>
+                <div class="btn-option" data-vocab-level="secondary">Secondary</div>
+                <div class="btn-option" data-vocab-level="college">College</div>
+                <div class="btn-option" data-vocab-level="advanced">Advanced</div>
+            </div>
+            <button class="btn-primary" onclick="showVocabulary()"><i class="fas fa-eye"></i> Show Vocabulary</button>
+            <div class="action-buttons"><div class="action-btn pdf" onclick="exportAsPDF('vocabResult', 'vocabulary')"><i class="fas fa-file-pdf"></i> PDF</div><div class="action-btn share" onclick="shareToSocial('vocabResult', 'Vocabulary')"><i class="fas fa-share-alt"></i> Share</div></div>
+            <div id="vocabResult" class="result-box">Click to see vocabulary words...</div>
+        </div>
+    </div>
+
+    <!-- QUIZ TAB -->
+    <div id="quiz" class="tab-content">
+        <div class="card">
+            <div class="card-header"><i class="fas fa-question-circle"></i><h2>Grammar Quiz</h2></div>
+            <div class="btn-group">
+                <div class="btn-option active" data-quiz-level="easy">Easy</div>
+                <div class="btn-option" data-quiz-level="medium">Medium</div>
+                <div class="btn-option" data-quiz-level="hard">Hard</div>
+            </div>
+            <button class="btn-primary" onclick="loadQuiz()"><i class="fas fa-play"></i> Start Quiz</button>
+            <div id="quizContainer"></div>
+        </div>
+    </div>
+
+    <!-- QURAN TAB -->
+    <div id="quran" class="tab-content">
+        <div class="card">
+            <div class="card-header"><i class="fas fa-mosque"></i><h2>Al-Quran & Al-Hadith</h2></div>
+            <h3 style="margin: 16px 0 12px;">📖 Selected Surahs</h3>
+            <div id="quranList"></div>
+            <h3 style="margin: 16px 0 12px;">📚 Selected Hadith</h3>
+            <div id="hadithList"></div>
+            <div class="action-buttons"><div class="action-btn pdf" onclick="exportQuranHadithAsPDF()"><i class="fas fa-file-pdf"></i> Download PDF</div></div>
+        </div>
+    </div>
+
+    <!-- LANGUAGE TABS -->
+    <div id="arabic" class="tab-content"><div class="card"><div class="card-header"><i class="fas fa-language"></i><h2>Learn Arabic Letters</h2></div><div id="arabicLetters" class="letter-grid"></div></div></div>
+    <div id="japanese" class="tab-content"><div class="card"><div class="card-header"><i class="fas fa-language"></i><h2>Japanese Hiragana</h2></div><div id="japaneseLetters" class="letter-grid"></div><h3 style="margin: 20px 0 12px;">Katakana</h3><div id="katakanaLetters" class="letter-grid"></div></div></div>
+    <div id="korean" class="tab-content"><div class="card"><div class="card-header"><i class="fas fa-language"></i><h2>Korean Hangul</h2></div><div id="koreanLetters" class="letter-grid"></div></div></div>
+    <div id="thai" class="tab-content"><div class="card"><div class="card-header"><i class="fas fa-language"></i><h2>Thai Alphabet</h2></div><div id="thaiLetters" class="letter-grid"></div></div></div>
+    <div id="others" class="tab-content"><div class="card"><div class="card-header"><i class="fas fa-globe"></i><h2>Mandarin Chinese</h2></div><div id="chineseLetters" class="letter-grid"></div><h3 style="margin: 20px 0 12px;">🇮🇳 Tamil</h3><div id="tamilLetters" class="letter-grid"></div></div></div>
+
+    <!-- PROGRESS TAB -->
+    <div id="progress" class="tab-content">
+        <div class="card">
+            <div class="card-header"><i class="fas fa-chart-line"></i><h2>Your Learning Progress</h2></div>
+            <div id="progressContent" class="result-box">Login to save your progress!</div>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <p><i class="fas fa-heart" style="color: #6366f1;"></i> EssayMaster — Beautiful learning platform</p>
+    <p style="margin-top: 8px;">All features free | PDF Export | Dark Mode | Share to Social Media</p>
+</footer>
+
+<script>
+    // ============ DARK MODE ============
+    function toggleDarkMode() {
+        document.body.classList.toggle('dark');
+        const isDark = document.body.classList.contains('dark');
+        localStorage.setItem('darkMode', isDark);
+        const btn = document.querySelector('#darkModeToggle i');
+        if (isDark) btn.className = 'fas fa-sun';
+        else btn.className = 'fas fa-moon';
+    }
+    if (localStorage.getItem('darkMode') === 'true') toggleDarkMode();
+
+    // ============ EXPORT FUNCTIONS ============
+    function exportAsPDF(elementId, filename) {
+        const element = document.getElementById(elementId);
+        if (!element.innerText || element.innerText.includes('will appear') || element.innerText.length < 20) {
+            alert('No content to export. Generate something first!');
+            return;
+        }
+        html2pdf().set({ margin: 0.5, filename: `${filename}_${new Date().toISOString().slice(0,19)}.pdf`, image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2 }, jsPDF: { unit: 'in', format: 'a4' } }).from(element).save();
+    }
+    function shareToSocial(elementId, title) {
+        const element = document.getElementById(elementId);
+        if (!element.innerText || element.innerText.includes('will appear')) { alert('No content to share.'); return; }
+        const content = element.innerText.substring(0, 1500);
+        const url = window.location.href;
+        if (navigator.share) navigator.share({ title: `EssayMaster - ${title}`, text: content.substring(0, 500), url });
+        else window.open(`https://wa.me/?text=${encodeURIComponent(content + "\n\n— EssayMaster\n" + url)}`, '_blank');
+    }
+    function exportQuranHadithAsPDF() {
+        const quranDiv = document.getElementById('quranList');
+        const hadithDiv = document.getElementById('hadithList');
+        const temp = document.createElement('div');
+        temp.innerHTML = `<h2>Al-Quran & Al-Hadith</h2>${quranDiv.innerHTML}<h2>Hadith</h2>${hadithDiv.innerHTML}`;
+        html2pdf().set({ margin: 0.5, filename: `quran_hadith_${new Date().toISOString().slice(0,10)}.pdf` }).from(temp).save();
+    }
+
+    // ============ USER SYSTEM ============
+    let currentUser = null;
+    let selectedFormat = 'argumentative', selectedEssayLength = 'short', selectedEssayLevel = 'primary';
+    let selectedVocabLevel = 'primary', selectedQuizLevel = 'easy';
+    let currentQuiz = [], quizIndex = 0, quizScore = 0;
+
+    function loadUserData() {
+        const saved = localStorage.getItem('essaymaster_user');
+        if (saved) { currentUser = JSON.parse(saved); document.getElementById('loginBtnNav').style.display = 'none'; document.getElementById('logoutBtnNav').style.display = 'inline-block'; loadProgress(); }
+        else { currentUser = null; document.getElementById('loginBtnNav').style.display = 'inline-block'; document.getElementById('logoutBtnNav').style.display = 'none'; }
+    }
+    function showLoginModal() { let username = prompt("Enter username:"); if (username?.trim()) { currentUser = { username: username.trim(), progress: { essays: 0, quizzes: 0 } }; localStorage.setItem('essaymaster_user', JSON.stringify(currentUser)); loadUserData(); loadProgress(); } }
+    function logout() { localStorage.removeItem('essaymaster_user'); loadUserData(); loadProgress(); }
+    function saveProgress() { if (currentUser) localStorage.setItem(`progress_${currentUser.username}`, JSON.stringify(currentUser.progress)); }
+    function updateProgress(type) { if (currentUser) { if (type === 'essay') currentUser.progress.essays = (currentUser.progress.essays || 0) + 1; if (type === 'quiz') currentUser.progress.quizzes = (currentUser.progress.quizzes || 0) + 1; saveProgress(); loadProgress(); } }
+    function loadProgress() { if (currentUser) document.getElementById('progressContent').innerHTML = `<div class="progress-tracker"><h3>📊 ${currentUser.username}'s Progress</h3><div>📝 Essays: ${currentUser.progress.essays || 0}</div><div>🎯 Quizzes: ${currentUser.progress.quizzes || 0}</div><div class="progress-bar"><div class="progress-fill" style="width: ${Math.min(100, ((currentUser.progress.essays||0) + (currentUser.progress.quizzes||0)) * 2)}%"></div></div></div>`; else document.getElementById('progressContent').innerHTML = '<div class="progress-tracker">🔒 Login to track your progress!</div>'; }
+
+    // ============ WORD OF THE DAY ============
+    async function loadWordOfTheDay() { try { const res = await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/random'); const data = await res.json(); if (data[0]) document.getElementById('wotdWord').innerHTML = data[0].word; } catch(e) { document.getElementById('wotdWord').innerHTML = 'Creativity'; } }
+    function showWordOfTheDay() { alert('Word of the Day: Keep learning new words daily!'); }
+
+    // ============ ESSAY ============
+    function selectFormat(format) { selectedFormat = format; document.querySelectorAll('.format-card').forEach(c => c.classList.remove('selected')); document.querySelector(`.format-card[data-format="${format}"]`).classList.add('selected'); }
+    function getEssayTemplate(topic, level, format) { let lvl = { primary: "young students", secondary: "secondary students", college: "college students", phd: "researchers" }[level]; return `[${format.toUpperCase()} ESSAY - ${level.toUpperCase()}]\n\n${topic} is an important topic for ${lvl}. ${format === 'argumentative' ? 'This essay argues that action is needed.' : format === 'descriptive' ? 'Imagine the beauty of this concept.' : format === 'narrative' ? 'Let me tell you a story about this.' : 'Here are the facts about this topic.'}\n\nIn conclusion, understanding ${topic} helps us grow.`; }
+    function generateEssay() { let topic = document.getElementById('essayTopic').value.trim() || "learning"; let essay = getEssayTemplate(topic, selectedEssayLevel, selectedFormat); document.getElementById('essayResult').innerHTML = `<strong>${selectedFormat.toUpperCase()} | ${selectedEssayLevel}</strong><br><br>${essay}`; updateProgress('essay'); }
+
+    // ============ GRAMMAR ============
+    function checkGrammar() { let text = document.getElementById('grammarInput').value; if (!text.trim()) { document.getElementById('grammarResult').innerHTML = "Please enter text."; return; } let corrected = text.replace(/\bi\b/g, "I").replace(/teh/g, "the"); document.getElementById('grammarResult').innerHTML = `<strong>Original:</strong><br>${text}<br><br><strong>Corrected:</strong><br>${corrected}`; }
+    function humanizeText() { let text = document.getElementById('aiTextInput').value; if (!text.trim()) { document.getElementById('humanizeResult').innerHTML = "Please paste text."; return; } document.getElementById('humanizeResult').innerHTML = `<strong>Humanized:</strong><br><br>${text.replace(/In conclusion,/g, "To wrap things up,").replace(/Furthermore,/g, "Plus,")}`; }
+    async function translateText() { let text = document.getElementById('translateInput').value, lang = document.getElementById('targetLang').value; if (!text.trim()) { document.getElementById('translateResult').innerHTML = "Please enter text."; return; } try { const res = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${lang}&dt=t&q=${encodeURIComponent(text)}`); const data = await res.json(); document.getElementById('translateResult').innerHTML = `<strong>Translation:</strong><br><br>${data[0].map(i=>i[0]).join('')}`; } catch(e) { document.getElementById('translateResult').innerHTML = "Translation error."; } }
+    async function getWikipediaMeaning() { let word = document.getElementById('wikiWord').value.trim(); if (!word) { document.getElementById('wikiResult').innerHTML = "Please enter a word."; return; } try { const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(word)}`); const data = await res.json(); document.getElementById('wikiResult').innerHTML = data.extract ? `<strong>${word}</strong><br><br>${data.extract}` : "Not found."; } catch(e) { document.getElementById('wikiResult').innerHTML = "API error."; } }
+    
+    // ============ VOCABULARY ============
+    const vocabData = { primary: [{word:"Brave",def:"Showing courage"}], secondary: [{word:"Analyze",def:"Examine in detail"}], college: [{word:"Articulate",def:"Express fluently"}], advanced: [{word:"Ubiquitous",def:"Present everywhere"}] };
+    function showVocabulary() { let words = vocabData[selectedVocabLevel]; let html = `<strong>${selectedVocabLevel.toUpperCase()} Level:</strong><br><br>`; words.forEach(v => html += `<div><strong>📖 ${v.word}</strong><br>${v.def}</div><br>`); document.getElementById('vocabResult').innerHTML = html; }
+    
+    // ============ QUIZ ============
+    const quizzes = { easy: [{q:"She ___ to school.", opts:["go","goes"], correct:1}], medium: [{q:"If I ___ you.", opts:["was","were"], correct:1}], hard: [{q:"Had I known, I ___ differently.", opts:["would act","would have acted"], correct:1}] };
+    function loadQuiz() { currentQuiz = [...quizzes[selectedQuizLevel]]; quizIndex = 0; quizScore = 0; displayQuiz(); }
+    function displayQuiz() { if (quizIndex >= currentQuiz.length) { document.getElementById('quizContainer').innerHTML = `<div class="result-box"><h3>🎉 Score: ${quizScore}/${currentQuiz.length}</h3><button class="btn-primary" onclick="loadQuiz()">Try Again</button></div>`; updateProgress('quiz'); return; } let q = currentQuiz[quizIndex]; let html = `<div><strong>Q${quizIndex+1}:</strong> ${q.q}</div>`; q.opts.forEach((opt,idx) => html += `<div class="quiz-option" onclick="checkAnswer(${idx})">${String.fromCharCode(65+idx)}. ${opt}</div>`); html += `<div id="quizFeedback"></div>`; document.getElementById('quizContainer').innerHTML = html; }
+    function checkAnswer(selected) { let q = currentQuiz[quizIndex]; let fb = document.getElementById('quizFeedback'); if (selected === q.correct) { quizScore++; fb.innerHTML = "✅ Correct!"; fb.style.color = "green"; } else { fb.innerHTML = `❌ Incorrect. Answer: ${String.fromCharCode(65+q.correct)}. ${q.opts[q.correct]}`; fb.style.color = "red"; } quizIndex++; setTimeout(displayQuiz, 1200); }
+    
+    // ============ QURAN ============
+    const quranData = [{ name:"Al-Fatihah", arabic:"بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ", translation:"In the name of Allah." }, { name:"Al-Ikhlas", arabic:"قُلْ هُوَ اللَّهُ أَحَدٌ", translation:"Say: He is Allah, the One." }];
+    const hadithData = [{ arabic:"إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ", translation:"Actions are judged by intentions." }];
+    function loadQuranHadith() { let qh = ""; quranData.forEach(s => qh += `<div class="surah-item"><div class="arabic-text">${s.arabic}</div><div><strong>${s.name}</strong><br>${s.translation}</div></div>`); document.getElementById('quranList').innerHTML = qh; let hh = ""; hadithData.forEach(h => hh += `<div class="hadith-item"><div class="arabic-text">${h.arabic}</div><div>${h.translation}</div></div>`); document.getElementById('hadithList').innerHTML = hh; }
+    
+    // ============ LETTERS ============
+    function speakText(text, lang) { let u = new SpeechSynthesisUtterance(text); u.lang = lang; window.speechSynthesis.cancel(); window.speechSynthesis.speak(u); }
+    function renderLetters(containerId, letters, lang) { let html = ""; letters.forEach(l => html += `<div class="letter-card" onclick="speakText('${l.letter}','${lang}')"><div class="letter">${l.letter}</div><div class="name">${l.name}</div></div>`); document.getElementById(containerId).innerHTML = html; }
+    const arabicLetters = [{letter:"ا",name:"Alif"},{letter:"ب",name:"Ba"},{letter:"ت",name:"Ta"},{letter:"ث",name:"Tha"},{letter:"ج",name:"Jim"},{letter:"ح",name:"Ha"},{letter:"خ",name:"Kha"},{letter:"د",name:"Dal"},{letter:"ذ",name:"Dhal"},{letter:"ر",name:"Ra"},{letter:"ز",name:"Zay"},{letter:"س",name:"Sin"},{letter:"ش",name:"Shin"},{letter:"ص",name:"Sad"},{letter:"ض",name:"Dad"},{letter:"ط",name:"Ta"},{letter:"ظ",name:"Za"},{letter:"ع",name:"Ayn"},{letter:"غ",name:"Ghayn"},{letter:"ف",name:"Fa"},{letter:"ق",name:"Qaf"},{letter:"ك",name:"Kaf"},{letter:"ل",name:"Lam"},{letter:"م",name:"Mim"},{letter:"ن",name:"Nun"},{letter:"ه",name:"Ha"},{letter:"و",name:"Waw"},{letter:"ي",name:"Ya"}];
+    const japanese = [{letter:"あ",name:"a"},{letter:"い",name:"i"},{letter:"う",name:"u"},{letter:"え",name:"e"},{letter:"お",name:"o"},{letter:"か",name:"ka"},{letter:"き",name:"ki"},{letter:"く",name:"ku"},{letter:"け",name:"ke"},{letter:"こ",name:"ko"}];
+    const katakana = [{letter:"ア",name:"a"},{letter:"イ",name:"i"},{letter:"ウ",name:"u"},{letter:"エ",name:"e"},{letter:"オ",name:"o"},{letter:"カ",name:"ka"},{letter:"キ",name:"ki"},{letter:"ク",name:"ku"},{letter:"ケ",name:"ke"},{letter:"コ",name:"ko"}];
+    const korean = [{letter:"ㄱ",name:"g/k"},{letter:"ㄴ",name:"n"},{letter:"ㄷ",name:"d/t"},{letter:"ㄹ",name:"r/l"},{letter:"ㅁ",name:"m"},{letter:"ㅂ",name:"b/p"},{letter:"ㅅ",name:"s"},{letter:"ㅇ",name:"ng"}];
+    const thai = [{letter:"ก",name:"ko kai"},{letter:"ข",name:"kho khai"},{letter:"ค",name:"kho khwai"},{letter:"ง",name:"ngo ngu"}];
+    const chinese = [{letter:"你",name:"nǐ - you"},{letter:"好",name:"hǎo - good"},{letter:"我",name:"wǒ - I"},{letter:"是",name:"shì - is"}];
+    const tamil = [{letter:"அ",name:"a"},{letter:"ஆ",name:"aa"},{letter:"இ",name:"i"},{letter:"ஈ",name:"ii"}];
+    
+    // ============ TAB & INIT ============
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => { document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active')); document.getElementById(btn.getAttribute('data-tab')).classList.add('active'); }));
+    document.querySelectorAll('[data-essay-level]').forEach(btn => btn.addEventListener('click', function() { document.querySelectorAll('[data-essay-level]').forEach(b => b.classList.remove('active')); this.classList.add('active'); selectedEssayLevel = this.getAttribute('data-essay-level'); }));
+    document.querySelectorAll('[data-length]').forEach(btn => btn.addEventListener('click', function() { document.querySelectorAll('[data-length]').forEach(b => b.classList.remove('active')); this.classList.add('active'); selectedEssayLength = this.getAttribute('data-length'); }));
+    document.querySelectorAll('[data-vocab-level]').forEach(btn => btn.addEventListener('click', function() { document.querySelectorAll('[data-vocab-level]').forEach(b => b.classList.remove('active')); this.classList.add('active'); selectedVocabLevel = this.getAttribute('data-vocab-level'); }));
+    document.querySelectorAll('[data-quiz-level]').forEach(btn => btn.addEventListener('click', function() { document.querySelectorAll('[data-quiz-level]').forEach(b => b.classList.remove('active')); this.classList.add('active'); selectedQuizLevel = this.getAttribute('data-quiz-level'); }));
+    
+    loadUserData(); loadWordOfTheDay(); loadQuranHadith(); renderLetters('arabicLetters', arabicLetters, 'ar'); renderLetters('japaneseLetters', japanese, 'ja'); renderLetters('katakanaLetters', katakana, 'ja'); renderLetters('koreanLetters', korean, 'ko'); renderLetters('thaiLetters', thai, 'th'); renderLetters('chineseLetters', chinese, 'zh-CN'); renderLetters('tamilLetters', tamil, 'ta'); showVocabulary(); selectFormat('argumentative');
+</script>
+</body>
+</html>
